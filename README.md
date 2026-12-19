@@ -16,11 +16,17 @@ A lightweight, native macOS menu bar popup translator inspired by Crow Translate
   - `⌃⇧O` : 화면 영역 캡처 OCR 번역
   - `⌃⇧C` : 번역 창 열기 / 닫기
   - `⌘↩` : 번역 실행
-- **자동 한 ⇄ 영 판별 + 3중 자동 폴백 + 캐시 + TTS 음성 읽기(🔊)**
+- **다중 번역 엔진 + 사용자 API 키 지원 (`⚙️` 설정)**:
+  - **무료 기본**: API 키 없이 바로 사용 (Google 3중 자동 폴백 + 캐시)
+  - **DeepL API**: Free(`:fx`) 및 Pro 키 자동 구분 지원
+  - **Google Gemini API**: 모델명 커스텀 가능 (`gemini-2.5-flash` 등)
+  - **OpenAI API**: 모델명 및 호환 엔드포인트 URL 설정 가능 (`gpt-4o-mini` 등)
+  - API 오류 시 무료 기본 엔진으로 자동 대체 옵션 지원
+- **자동 한 ⇄ 영 판별 + TTS 음성 읽기(🔊)**
 
 ## 설치 방법 / Installation
 
-1. Releases에서 **`Kkamagwi-1.0.0-universal.dmg`** 를 다운로드해 열고 **`Kkamagwi.app`** 을 `Applications` 폴더로 드래그합니다.
+1. Releases에서 **`Kkamagwi-1.1.0-universal.dmg`** 를 다운로드해 열고 **`Kkamagwi.app`** 을 `Applications` 폴더로 드래그합니다.
 2. *(선택)* PopClip 사용자는 함께 배포된 **`Kkamagwi.popclipext.zip`** 압축을 풀고 `Kkamagwi.popclipext`를 더블 클릭해 설치하세요.
 
 ### 최초 실행 시 "확인되지 않은 개발자" / "손상됨" 경고가 뜰 때
@@ -40,7 +46,7 @@ Xcode Command Line Tools만 있으면 별도 의존성 없이 바로 Universal B
 ./scripts/build.sh
 ```
 
-결과물은 `dist/Kkamagwi-1.0.0-universal.dmg`에 생성됩니다.
+결과물은 `dist/Kkamagwi-1.1.0-universal.dmg`에 생성됩니다.
 
 ## License
 

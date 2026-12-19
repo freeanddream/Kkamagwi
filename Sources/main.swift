@@ -8,33 +8,35 @@ import AVFoundation
 struct LangOption {
     let code: String
     let label: String
+    let englishName: String
+    let deeplCode: String
     let speechLocale: String
 }
 
 let sourceLanguages: [LangOption] = [
-    LangOption(code: "auto", label: "자동", speechLocale: "en-US"),
-    LangOption(code: "ko", label: "한국어", speechLocale: "ko-KR"),
-    LangOption(code: "en", label: "영어", speechLocale: "en-US"),
-    LangOption(code: "ja", label: "일본어", speechLocale: "ja-JP"),
-    LangOption(code: "zh-CN", label: "중국어(간)", speechLocale: "zh-CN"),
-    LangOption(code: "zh-TW", label: "중국어(번)", speechLocale: "zh-TW"),
-    LangOption(code: "de", label: "독일어", speechLocale: "de-DE"),
-    LangOption(code: "fr", label: "프랑스어", speechLocale: "fr-FR"),
-    LangOption(code: "es", label: "스페인어", speechLocale: "es-ES"),
-    LangOption(code: "ru", label: "러시아어", speechLocale: "ru-RU"),
+    LangOption(code: "auto", label: "자동", englishName: "Auto", deeplCode: "", speechLocale: "en-US"),
+    LangOption(code: "ko", label: "한국어", englishName: "Korean", deeplCode: "KO", speechLocale: "ko-KR"),
+    LangOption(code: "en", label: "영어", englishName: "English", deeplCode: "EN", speechLocale: "en-US"),
+    LangOption(code: "ja", label: "일본어", englishName: "Japanese", deeplCode: "JA", speechLocale: "ja-JP"),
+    LangOption(code: "zh-CN", label: "중국어(간)", englishName: "Simplified Chinese", deeplCode: "ZH", speechLocale: "zh-CN"),
+    LangOption(code: "zh-TW", label: "중국어(번)", englishName: "Traditional Chinese", deeplCode: "ZH", speechLocale: "zh-TW"),
+    LangOption(code: "de", label: "독일어", englishName: "German", deeplCode: "DE", speechLocale: "de-DE"),
+    LangOption(code: "fr", label: "프랑스어", englishName: "French", deeplCode: "FR", speechLocale: "fr-FR"),
+    LangOption(code: "es", label: "스페인어", englishName: "Spanish", deeplCode: "ES", speechLocale: "es-ES"),
+    LangOption(code: "ru", label: "러시아어", englishName: "Russian", deeplCode: "RU", speechLocale: "ru-RU"),
 ]
 
 let targetLanguages: [LangOption] = [
-    LangOption(code: "smart", label: "한 ⇄ 영", speechLocale: "ko-KR"),
-    LangOption(code: "ko", label: "한국어", speechLocale: "ko-KR"),
-    LangOption(code: "en", label: "영어", speechLocale: "en-US"),
-    LangOption(code: "ja", label: "일본어", speechLocale: "ja-JP"),
-    LangOption(code: "zh-CN", label: "중국어(간)", speechLocale: "zh-CN"),
-    LangOption(code: "zh-TW", label: "중국어(번)", speechLocale: "zh-TW"),
-    LangOption(code: "de", label: "독일어", speechLocale: "de-DE"),
-    LangOption(code: "fr", label: "프랑스어", speechLocale: "fr-FR"),
-    LangOption(code: "es", label: "스페인어", speechLocale: "es-ES"),
-    LangOption(code: "ru", label: "러시아어", speechLocale: "ru-RU"),
+    LangOption(code: "smart", label: "한 ⇄ 영", englishName: "Auto", deeplCode: "", speechLocale: "ko-KR"),
+    LangOption(code: "ko", label: "한국어", englishName: "Korean", deeplCode: "KO", speechLocale: "ko-KR"),
+    LangOption(code: "en", label: "영어", englishName: "English", deeplCode: "EN-US", speechLocale: "en-US"),
+    LangOption(code: "ja", label: "일본어", englishName: "Japanese", deeplCode: "JA", speechLocale: "ja-JP"),
+    LangOption(code: "zh-CN", label: "중국어(간)", englishName: "Simplified Chinese", deeplCode: "ZH-HANS", speechLocale: "zh-CN"),
+    LangOption(code: "zh-TW", label: "중국어(번)", englishName: "Traditional Chinese", deeplCode: "ZH-HANT", speechLocale: "zh-TW"),
+    LangOption(code: "de", label: "독일어", englishName: "German", deeplCode: "DE", speechLocale: "de-DE"),
+    LangOption(code: "fr", label: "프랑스어", englishName: "French", deeplCode: "FR", speechLocale: "fr-FR"),
+    LangOption(code: "es", label: "스페인어", englishName: "Spanish", deeplCode: "ES", speechLocale: "es-ES"),
+    LangOption(code: "ru", label: "러시아어", englishName: "Russian", deeplCode: "RU", speechLocale: "ru-RU"),
 ]
 
 func languageName(for code: String) -> String {
@@ -42,8 +44,34 @@ func languageName(for code: String) -> String {
     for lang in sourceLanguages where lang.code.lowercased() == normalized {
         return lang.label
     }
+    if normalized.hasPrefix("en") { return "영어" }
     if normalized.hasPrefix("zh") { return "중국어" }
     return code.uppercased()
+}
+
+func englishLanguageName(for code: String) -> String {
+    let normalized = code.lowercased()
+    for lang in targetLanguages where lang.code.lowercased() == normalized {
+        return lang.englishName
+    }
+    return code
+}
+
+func deeplTargetCode(for code: String) -> String {
+    let normalized = code.lowercased()
+    for lang in targetLanguages where lang.code.lowercased() == normalized {
+        return lang.deeplCode
+    }
+    return code.uppercased()
+}
+
+func deeplSourceCode(for code: String) -> String? {
+    let normalized = code.lowercased()
+    if normalized == "auto" { return nil }
+    for lang in sourceLanguages where lang.code.lowercased() == normalized {
+        return lang.deeplCode.isEmpty ? nil : lang.deeplCode
+    }
+    return nil
 }
 
 func speechLocale(for code: String) -> String {
@@ -77,22 +105,111 @@ func formURLEncode(_ value: String) -> String {
     return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
 }
 
-// MARK: - Multi-Endpoint Translation Service (with automatic fallback + cache)
+// MARK: - Persistent Settings
+
+enum TranslationEngine: String, CaseIterable {
+    case free = "free"
+    case deepl = "deepl"
+    case gemini = "gemini"
+    case openai = "openai"
+
+    var displayName: String {
+        switch self {
+        case .free: return "무료 기본 (Google 자동 폴백)"
+        case .deepl: return "DeepL API"
+        case .gemini: return "Google Gemini API"
+        case .openai: return "OpenAI API (호환 포함)"
+        }
+    }
+
+    var shortName: String {
+        switch self {
+        case .free: return "무료"
+        case .deepl: return "DeepL"
+        case .gemini: return "Gemini"
+        case .openai: return "OpenAI"
+        }
+    }
+}
+
+final class AppSettings {
+    static let shared = AppSettings()
+    private let defaults = UserDefaults.standard
+
+    var engine: TranslationEngine {
+        get { TranslationEngine(rawValue: defaults.string(forKey: "engine") ?? "free") ?? .free }
+        set { defaults.set(newValue.rawValue, forKey: "engine") }
+    }
+
+    var deeplApiKey: String {
+        get { defaults.string(forKey: "deeplApiKey") ?? "" }
+        set { defaults.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "deeplApiKey") }
+    }
+
+    var geminiApiKey: String {
+        get { defaults.string(forKey: "geminiApiKey") ?? "" }
+        set { defaults.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "geminiApiKey") }
+    }
+
+    var geminiModel: String {
+        get {
+            let v = defaults.string(forKey: "geminiModel") ?? ""
+            return v.isEmpty ? "gemini-2.5-flash" : v
+        }
+        set { defaults.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "geminiModel") }
+    }
+
+    var openaiApiKey: String {
+        get { defaults.string(forKey: "openaiApiKey") ?? "" }
+        set { defaults.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "openaiApiKey") }
+    }
+
+    var openaiModel: String {
+        get {
+            let v = defaults.string(forKey: "openaiModel") ?? ""
+            return v.isEmpty ? "gpt-4o-mini" : v
+        }
+        set { defaults.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "openaiModel") }
+    }
+
+    var openaiBaseURL: String {
+        get {
+            let v = defaults.string(forKey: "openaiBaseURL") ?? ""
+            return v.isEmpty ? "https://api.openai.com/v1/chat/completions" : v
+        }
+        set { defaults.set(newValue.trimmingCharacters(in: .whitespacesAndNewlines), forKey: "openaiBaseURL") }
+    }
+
+    var fallbackToFreeOnError: Bool {
+        get {
+            if defaults.object(forKey: "fallbackToFreeOnError") == nil { return true }
+            return defaults.bool(forKey: "fallbackToFreeOnError")
+        }
+        set { defaults.set(newValue, forKey: "fallbackToFreeOnError") }
+    }
+}
+
+// MARK: - Translation Service (Free + DeepL + Gemini + OpenAI)
 
 struct TranslationResult {
     let translatedText: String
     let detectedSourceLang: String
     let effectiveTargetLang: String
     let dictionaryLines: [String]
+    let engineLabel: String
 }
 
 final class TranslatorService {
     private var cache: [String: TranslationResult] = [:]
 
+    func clearCache() {
+        cache.removeAll()
+    }
+
     func translate(text: String, sourceLang: String, targetLang: String, completion: @escaping (Result<TranslationResult, Error>) -> Void) {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
-            completion(.success(TranslationResult(translatedText: "", detectedSourceLang: sourceLang, effectiveTargetLang: targetLang, dictionaryLines: [])))
+            completion(.success(TranslationResult(translatedText: "", detectedSourceLang: sourceLang, effectiveTargetLang: targetLang, dictionaryLines: [], engineLabel: "")))
             return
         }
 
@@ -103,34 +220,245 @@ final class TranslatorService {
             resolvedTarget = targetLang
         }
 
-        let cacheKey = "\(sourceLang)|\(resolvedTarget)|\(trimmed)"
+        let settings = AppSettings.shared
+        let selectedEngine = settings.engine
+        let cacheKey = "\(selectedEngine.rawValue)|\(sourceLang)|\(resolvedTarget)|\(trimmed)"
         if let cached = cache[cacheKey] {
             completion(.success(cached))
             return
         }
 
-        translateViaGoogleGTX(text: trimmed, sourceLang: sourceLang, targetLang: resolvedTarget) { [weak self] res1 in
+        let finish: (Result<TranslationResult, Error>) -> Void = { [weak self] result in
+            if case .success(let value) = result {
+                self?.cache[cacheKey] = value
+            }
+            DispatchQueue.main.async { completion(result) }
+        }
+
+        let runFreeFallback: () -> Void = { [weak self] in
+            self?.translateViaFreeChain(text: trimmed, sourceLang: sourceLang, targetLang: resolvedTarget, completion: finish)
+        }
+
+        switch selectedEngine {
+        case .free:
+            runFreeFallback()
+
+        case .deepl:
+            let key = settings.deeplApiKey
+            if key.isEmpty {
+                if settings.fallbackToFreeOnError {
+                    runFreeFallback()
+                } else {
+                    finish(.failure(NSError(domain: "Kkamagwi", code: -100, userInfo: [NSLocalizedDescriptionKey: "DeepL API 키를 설정(⚙️)에서 입력하세요"])))
+                }
+                return
+            }
+            translateViaDeepL(text: trimmed, sourceLang: sourceLang, targetLang: resolvedTarget, apiKey: key) { res in
+                switch res {
+                case .success: finish(res)
+                case .failure:
+                    if settings.fallbackToFreeOnError { runFreeFallback() } else { finish(res) }
+                }
+            }
+
+        case .gemini:
+            let key = settings.geminiApiKey
+            if key.isEmpty {
+                if settings.fallbackToFreeOnError {
+                    runFreeFallback()
+                } else {
+                    finish(.failure(NSError(domain: "Kkamagwi", code: -101, userInfo: [NSLocalizedDescriptionKey: "Gemini API 키를 설정(⚙️)에서 입력하세요"])))
+                }
+                return
+            }
+            translateViaGemini(text: trimmed, sourceLang: sourceLang, targetLang: resolvedTarget, apiKey: key, model: settings.geminiModel) { res in
+                switch res {
+                case .success: finish(res)
+                case .failure:
+                    if settings.fallbackToFreeOnError { runFreeFallback() } else { finish(res) }
+                }
+            }
+
+        case .openai:
+            let key = settings.openaiApiKey
+            if key.isEmpty {
+                if settings.fallbackToFreeOnError {
+                    runFreeFallback()
+                } else {
+                    finish(.failure(NSError(domain: "Kkamagwi", code: -102, userInfo: [NSLocalizedDescriptionKey: "OpenAI API 키를 설정(⚙️)에서 입력하세요"])))
+                }
+                return
+            }
+            translateViaOpenAI(text: trimmed, sourceLang: sourceLang, targetLang: resolvedTarget, apiKey: key, model: settings.openaiModel, baseURL: settings.openaiBaseURL) { res in
+                switch res {
+                case .success: finish(res)
+                case .failure:
+                    if settings.fallbackToFreeOnError { runFreeFallback() } else { finish(res) }
+                }
+            }
+        }
+    }
+
+    // MARK: - Paid / BYOK API Engines
+
+    private func translateViaDeepL(text: String, sourceLang: String, targetLang: String, apiKey: String, completion: @escaping (Result<TranslationResult, Error>) -> Void) {
+        let endpoint = apiKey.hasSuffix(":fx")
+            ? "https://api-free.deepl.com/v2/translate"
+            : "https://api.deepl.com/v2/translate"
+        guard let url = URL(string: endpoint) else {
+            completion(.failure(NSError(domain: "Kkamagwi", code: -30, userInfo: [NSLocalizedDescriptionKey: "DeepL URL 오류"])))
+            return
+        }
+
+        var payload: [String: Any] = [
+            "text": [text],
+            "target_lang": deeplTargetCode(for: targetLang),
+        ]
+        if let src = deeplSourceCode(for: sourceLang) {
+            payload["source_lang"] = src
+        }
+
+        var request = URLRequest(url: url, timeoutInterval: 15)
+        request.httpMethod = "POST"
+        request.setValue("DeepL-Auth-Key \(apiKey)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error { completion(.failure(error)); return }
+            let code = (response as? HTTPURLResponse)?.statusCode ?? -1
+            guard code == 200, let data = data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let translations = json["translations"] as? [[String: Any]],
+                  let first = translations.first,
+                  let translated = first["text"] as? String,
+                  !translated.isEmpty else {
+                let msg = (code == 403) ? "DeepL API 키 인증 실패 (403)" : "DeepL 오류 (HTTP \(code))"
+                completion(.failure(NSError(domain: "Kkamagwi", code: code, userInfo: [NSLocalizedDescriptionKey: msg])))
+                return
+            }
+            let detected = (first["detected_source_language"] as? String)?.lowercased() ?? sourceLang
+            completion(.success(TranslationResult(
+                translatedText: translated,
+                detectedSourceLang: detected,
+                effectiveTargetLang: targetLang,
+                dictionaryLines: [],
+                engineLabel: "DeepL"
+            )))
+        }.resume()
+    }
+
+    private func translateViaGemini(text: String, sourceLang: String, targetLang: String, apiKey: String, model: String, completion: @escaping (Result<TranslationResult, Error>) -> Void) {
+        let safeModel = model.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "gemini-2.5-flash"
+        guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/models/\(safeModel):generateContent") else {
+            completion(.failure(NSError(domain: "Kkamagwi", code: -40, userInfo: [NSLocalizedDescriptionKey: "Gemini URL 오류"])))
+            return
+        }
+
+        let targetName = englishLanguageName(for: targetLang)
+        let prompt = "Translate the following text naturally and accurately into \(targetName). Output ONLY the translated text with no explanations, quotes, or extra commentary:\n\n\(text)"
+
+        let payload: [String: Any] = [
+            "contents": [
+                ["parts": [["text": prompt]]]
+            ],
+            "generationConfig": [
+                "temperature": 0.1
+            ]
+        ]
+
+        var request = URLRequest(url: url, timeoutInterval: 20)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error { completion(.failure(error)); return }
+            let code = (response as? HTTPURLResponse)?.statusCode ?? -1
+            guard code == 200, let data = data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let candidates = json["candidates"] as? [[String: Any]],
+                  let content = candidates.first?["content"] as? [String: Any],
+                  let parts = content["parts"] as? [[String: Any]],
+                  let translated = parts.first?["text"] as? String else {
+                let msg = (code == 400 || code == 403) ? "Gemini API 키/모델 오류 (\(code))" : "Gemini 오류 (HTTP \(code))"
+                completion(.failure(NSError(domain: "Kkamagwi", code: code, userInfo: [NSLocalizedDescriptionKey: msg])))
+                return
+            }
+            let cleaned = translated.trimmingCharacters(in: .whitespacesAndNewlines)
+            let detected = (sourceLang == "auto") ? (containsMostlyKorean(text) ? "ko" : "en") : sourceLang
+            completion(.success(TranslationResult(
+                translatedText: cleaned,
+                detectedSourceLang: detected,
+                effectiveTargetLang: targetLang,
+                dictionaryLines: [],
+                engineLabel: "Gemini"
+            )))
+        }.resume()
+    }
+
+    private func translateViaOpenAI(text: String, sourceLang: String, targetLang: String, apiKey: String, model: String, baseURL: String, completion: @escaping (Result<TranslationResult, Error>) -> Void) {
+        guard let url = URL(string: baseURL) else {
+            completion(.failure(NSError(domain: "Kkamagwi", code: -50, userInfo: [NSLocalizedDescriptionKey: "OpenAI URL 오류"])))
+            return
+        }
+
+        let targetName = englishLanguageName(for: targetLang)
+        let payload: [String: Any] = [
+            "model": model,
+            "temperature": 0.1,
+            "messages": [
+                ["role": "system", "content": "You are a professional translator. Translate the user's text naturally and accurately into \(targetName). Output ONLY the translation without any explanation or quotes."],
+                ["role": "user", "content": text]
+            ]
+        ]
+
+        var request = URLRequest(url: url, timeoutInterval: 20)
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: payload)
+
+        URLSession.shared.dataTask(with: request) { data, response, error in
+            if let error = error { completion(.failure(error)); return }
+            let code = (response as? HTTPURLResponse)?.statusCode ?? -1
+            guard code == 200, let data = data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let choices = json["choices"] as? [[String: Any]],
+                  let message = choices.first?["message"] as? [String: Any],
+                  let translated = message["content"] as? String else {
+                let msg = (code == 401) ? "OpenAI API 키 인증 실패 (401)" : "OpenAI 오류 (HTTP \(code))"
+                completion(.failure(NSError(domain: "Kkamagwi", code: code, userInfo: [NSLocalizedDescriptionKey: msg])))
+                return
+            }
+            let cleaned = translated.trimmingCharacters(in: .whitespacesAndNewlines)
+            let detected = (sourceLang == "auto") ? (containsMostlyKorean(text) ? "ko" : "en") : sourceLang
+            completion(.success(TranslationResult(
+                translatedText: cleaned,
+                detectedSourceLang: detected,
+                effectiveTargetLang: targetLang,
+                dictionaryLines: [],
+                engineLabel: "OpenAI"
+            )))
+        }.resume()
+    }
+
+    // MARK: - Free Default Chain (Google GTX -> Clients5 -> MyMemory)
+
+    private func translateViaFreeChain(text: String, sourceLang: String, targetLang: String, completion: @escaping (Result<TranslationResult, Error>) -> Void) {
+        translateViaGoogleGTX(text: text, sourceLang: sourceLang, targetLang: targetLang) { [weak self] res1 in
             guard let self = self else { return }
             switch res1 {
-            case .success(let value):
-                self.cache[cacheKey] = value
-                DispatchQueue.main.async { completion(.success(value)) }
+            case .success:
+                completion(res1)
             case .failure:
-                self.translateViaClients5(text: trimmed, sourceLang: sourceLang, targetLang: resolvedTarget) { res2 in
+                self.translateViaClients5(text: text, sourceLang: sourceLang, targetLang: targetLang) { res2 in
                     switch res2 {
-                    case .success(let value):
-                        self.cache[cacheKey] = value
-                        DispatchQueue.main.async { completion(.success(value)) }
+                    case .success:
+                        completion(res2)
                     case .failure:
-                        self.translateViaMyMemory(text: trimmed, sourceLang: sourceLang, targetLang: resolvedTarget) { res3 in
-                            switch res3 {
-                            case .success(let value):
-                                self.cache[cacheKey] = value
-                                DispatchQueue.main.async { completion(.success(value)) }
-                            case .failure(let finalErr):
-                                DispatchQueue.main.async { completion(.failure(finalErr)) }
-                            }
-                        }
+                        self.translateViaMyMemory(text: text, sourceLang: sourceLang, targetLang: targetLang, completion: completion)
                     }
                 }
             }
@@ -201,7 +529,8 @@ final class TranslatorService {
                 translatedText: joined,
                 detectedSourceLang: detected,
                 effectiveTargetLang: targetLang,
-                dictionaryLines: dictLines
+                dictionaryLines: dictLines,
+                engineLabel: "무료"
             )))
         }.resume()
     }
@@ -242,7 +571,8 @@ final class TranslatorService {
                     translatedText: translated,
                     detectedSourceLang: detected,
                     effectiveTargetLang: targetLang,
-                    dictionaryLines: []
+                    dictionaryLines: [],
+                    engineLabel: "무료"
                 )))
                 return
             }
@@ -253,7 +583,8 @@ final class TranslatorService {
                         translatedText: joined,
                         detectedSourceLang: sourceLang,
                         effectiveTargetLang: targetLang,
-                        dictionaryLines: []
+                        dictionaryLines: [],
+                        engineLabel: "무료"
                     )))
                     return
                 }
@@ -289,9 +620,195 @@ final class TranslatorService {
                 translatedText: translated,
                 detectedSourceLang: src,
                 effectiveTargetLang: targetLang,
-                dictionaryLines: []
+                dictionaryLines: [],
+                engineLabel: "MyMemory"
             )))
         }.resume()
+    }
+}
+
+// MARK: - Settings Window Controller
+
+final class SettingsWindowController: NSObject {
+    private var window: NSPanel?
+    private var enginePopup: NSPopUpButton!
+    private var deeplField: NSSecureTextField!
+    private var geminiKeyField: NSSecureTextField!
+    private var geminiModelField: NSTextField!
+    private var openaiKeyField: NSSecureTextField!
+    private var openaiModelField: NSTextField!
+    private var openaiUrlField: NSTextField!
+    private var fallbackCheckbox: NSButton!
+    private var savedHintLabel: NSTextField!
+    var onSave: (() -> Void)?
+
+    func show() {
+        if window == nil {
+            buildWindow()
+        }
+        loadValues()
+        window?.center()
+        window?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func buildWindow() {
+        let rect = NSRect(x: 0, y: 0, width: 440, height: 390)
+        let w = NSPanel(
+            contentRect: rect,
+            styleMask: [.titled, .closable],
+            backing: .buffered,
+            defer: false
+        )
+        w.title = "Kkamagwi 설정 (API)"
+        w.level = .floating
+        w.isReleasedWhenClosed = false
+        window = w
+
+        let content = NSView(frame: rect)
+        w.contentView = content
+
+        func makeLabel(_ text: String, bold: Bool = false) -> NSTextField {
+            let lbl = NSTextField(labelWithString: text)
+            lbl.font = bold ? NSFont.boldSystemFont(ofSize: 12) : NSFont.systemFont(ofSize: 11)
+            lbl.translatesAutoresizingMaskIntoConstraints = false
+            return lbl
+        }
+
+        let engineLbl = makeLabel("기본 번역 엔진", bold: true)
+        enginePopup = NSPopUpButton()
+        enginePopup.translatesAutoresizingMaskIntoConstraints = false
+        for eng in TranslationEngine.allCases {
+            enginePopup.addItem(withTitle: eng.displayName)
+        }
+
+        let deeplLbl = makeLabel("DeepL API Key (Free 키 끝 :fx 자동 인식)", bold: true)
+        deeplField = NSSecureTextField()
+        deeplField.placeholderString = "예: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx"
+        deeplField.translatesAutoresizingMaskIntoConstraints = false
+
+        let geminiLbl = makeLabel("Google Gemini API Key & 모델", bold: true)
+        geminiKeyField = NSSecureTextField()
+        geminiKeyField.placeholderString = "AIza..."
+        geminiKeyField.translatesAutoresizingMaskIntoConstraints = false
+
+        geminiModelField = NSTextField()
+        geminiModelField.placeholderString = "gemini-2.5-flash"
+        geminiModelField.translatesAutoresizingMaskIntoConstraints = false
+
+        let geminiRow = NSStackView(views: [geminiKeyField, geminiModelField])
+        geminiRow.orientation = .horizontal
+        geminiRow.spacing = 6
+        geminiRow.translatesAutoresizingMaskIntoConstraints = false
+        geminiModelField.widthAnchor.constraint(equalToConstant: 145).isActive = true
+
+        let openaiLbl = makeLabel("OpenAI API Key & 모델 / 호환 엔드포인트", bold: true)
+        openaiKeyField = NSSecureTextField()
+        openaiKeyField.placeholderString = "sk-..."
+        openaiKeyField.translatesAutoresizingMaskIntoConstraints = false
+
+        openaiModelField = NSTextField()
+        openaiModelField.placeholderString = "gpt-4o-mini"
+        openaiModelField.translatesAutoresizingMaskIntoConstraints = false
+
+        let openaiRow = NSStackView(views: [openaiKeyField, openaiModelField])
+        openaiRow.orientation = .horizontal
+        openaiRow.spacing = 6
+        openaiRow.translatesAutoresizingMaskIntoConstraints = false
+        openaiModelField.widthAnchor.constraint(equalToConstant: 145).isActive = true
+
+        openaiUrlField = NSTextField()
+        openaiUrlField.placeholderString = "https://api.openai.com/v1/chat/completions"
+        openaiUrlField.font = NSFont.systemFont(ofSize: 11)
+        openaiUrlField.translatesAutoresizingMaskIntoConstraints = false
+
+        fallbackCheckbox = NSButton(checkboxWithTitle: "API 키 미입력 또는 오류 시 무료 기본 엔진으로 자동 대체", target: nil, action: nil)
+        fallbackCheckbox.font = NSFont.systemFont(ofSize: 11)
+        fallbackCheckbox.translatesAutoresizingMaskIntoConstraints = false
+
+        savedHintLabel = NSTextField(labelWithString: "API 키는 이 Mac 내부에만 저장됩니다.")
+        savedHintLabel.font = NSFont.systemFont(ofSize: 10)
+        savedHintLabel.textColor = .secondaryLabelColor
+        savedHintLabel.translatesAutoresizingMaskIntoConstraints = false
+
+        let closeBtn = NSButton(title: "닫기", target: self, action: #selector(closeClicked))
+        closeBtn.bezelStyle = .rounded
+
+        let saveBtn = NSButton(title: "저장", target: self, action: #selector(saveClicked))
+        saveBtn.bezelStyle = .rounded
+        saveBtn.keyEquivalent = "\r"
+
+        let btnRow = NSStackView(views: [savedHintLabel, NSView(), closeBtn, saveBtn])
+        btnRow.orientation = .horizontal
+        btnRow.spacing = 8
+        btnRow.alignment = .centerY
+        btnRow.translatesAutoresizingMaskIntoConstraints = false
+
+        let stack = NSStackView(views: [
+            engineLbl, enginePopup,
+            deeplLbl, deeplField,
+            geminiLbl, geminiRow,
+            openaiLbl, openaiRow, openaiUrlField,
+            fallbackCheckbox,
+            btnRow,
+        ])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 7
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        content.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 16),
+            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 18),
+            stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -18),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -14),
+
+            enginePopup.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            deeplField.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            geminiRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            openaiRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            openaiUrlField.widthAnchor.constraint(equalTo: stack.widthAnchor),
+            btnRow.widthAnchor.constraint(equalTo: stack.widthAnchor),
+        ])
+    }
+
+    private func loadValues() {
+        let s = AppSettings.shared
+        if let idx = TranslationEngine.allCases.firstIndex(of: s.engine) {
+            enginePopup.selectItem(at: idx)
+        }
+        deeplField.stringValue = s.deeplApiKey
+        geminiKeyField.stringValue = s.geminiApiKey
+        geminiModelField.stringValue = s.geminiModel
+        openaiKeyField.stringValue = s.openaiApiKey
+        openaiModelField.stringValue = s.openaiModel
+        openaiUrlField.stringValue = s.openaiBaseURL
+        fallbackCheckbox.state = s.fallbackToFreeOnError ? .on : .off
+        savedHintLabel.stringValue = "API 키는 이 Mac 내부에만 저장됩니다."
+    }
+
+    @objc private func saveClicked() {
+        let s = AppSettings.shared
+        let idx = enginePopup.indexOfSelectedItem
+        if idx >= 0 && idx < TranslationEngine.allCases.count {
+            s.engine = TranslationEngine.allCases[idx]
+        }
+        s.deeplApiKey = deeplField.stringValue
+        s.geminiApiKey = geminiKeyField.stringValue
+        s.geminiModel = geminiModelField.stringValue
+        s.openaiApiKey = openaiKeyField.stringValue
+        s.openaiModel = openaiModelField.stringValue
+        s.openaiBaseURL = openaiUrlField.stringValue
+        s.fallbackToFreeOnError = (fallbackCheckbox.state == .on)
+
+        savedHintLabel.stringValue = "저장되었습니다!"
+        onSave?()
+        window?.orderOut(nil)
+    }
+
+    @objc private func closeClicked() {
+        window?.orderOut(nil)
     }
 }
 
@@ -371,6 +888,7 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
     private var statusItem: NSStatusItem!
     private let statusMenu = NSMenu()
     private let translator = TranslatorService()
+    private let settingsController = SettingsWindowController()
     private let synthesizer = AVSpeechSynthesizer()
 
     private var panel: NSPanel!
@@ -397,6 +915,13 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
     private var currentTaskCounter: Int = 0
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        settingsController.onSave = { [weak self] in
+            self?.translator.clearCache()
+            self?.updatePanelTitle()
+            if let text = self?.sourceTextView.string.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty {
+                self?.performTranslation()
+            }
+        }
         setupStatusItem()
         setupPanel()
         registerGlobalHotKeys()
@@ -422,6 +947,11 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
                 }
             }
         }
+    }
+
+    private func updatePanelTitle() {
+        let eng = AppSettings.shared.engine
+        panel.title = "Kkamagwi · \(eng.shortName)"
     }
 
     // MARK: - Menu Bar
@@ -454,6 +984,10 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
 
         statusMenu.addItem(NSMenuItem.separator())
 
+        let settingsItem = NSMenuItem(title: "설정 (API 키 · 번역 엔진)...", action: #selector(openSettingsAction), keyEquivalent: ",")
+        settingsItem.target = self
+        statusMenu.addItem(settingsItem)
+
         doubleCopyMenuItem = NSMenuItem(title: "⌘C 두 번 빠르게 눌러 번역", action: #selector(toggleDoubleCopy), keyEquivalent: "")
         doubleCopyMenuItem.target = self
         doubleCopyMenuItem.state = .on
@@ -485,8 +1019,8 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
             backing: .buffered,
             defer: false
         )
-        panel.title = "Kkamagwi"
-        panel.minSize = NSSize(width: 320, height: 230)
+        updatePanelTitle()
+        panel.minSize = NSSize(width: 330, height: 230)
         panel.isFloatingPanel = true
         panel.level = .floating
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -528,6 +1062,12 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
         ocrButton.translatesAutoresizingMaskIntoConstraints = false
         ocrButton.toolTip = "화면 캡처 OCR 번역 (⌃⇧O)"
 
+        let settingsBtn = NSButton(title: "⚙️", target: self, action: #selector(openSettingsAction))
+        settingsBtn.bezelStyle = .rounded
+        settingsBtn.controlSize = .small
+        settingsBtn.translatesAutoresizingMaskIntoConstraints = false
+        settingsBtn.toolTip = "API 키 · 엔진 설정"
+
         pinButton = NSButton(title: "📌", target: self, action: #selector(togglePin))
         pinButton.bezelStyle = .rounded
         pinButton.controlSize = .small
@@ -539,7 +1079,7 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
         let topSpacer = NSView()
         topSpacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
-        let topBar = NSStackView(views: [sourcePopup, swapButton, targetPopup, topSpacer, ocrButton, pinButton])
+        let topBar = NSStackView(views: [sourcePopup, swapButton, targetPopup, topSpacer, ocrButton, settingsBtn, pinButton])
         topBar.orientation = .horizontal
         topBar.spacing = 4
         topBar.alignment = .centerY
@@ -652,7 +1192,7 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
         resultScrollView.documentView = resultTextView
         let resScroll = resultScrollView!
 
-        let hintLabel = NSTextField(labelWithString: "⌘C×2 · ⌃⇧E 번역 · ⌃⇧O OCR · ⌃⇧C 창 · ⌘↩")
+        let hintLabel = NSTextField(labelWithString: "⌘C×2 · ⌃⇧E 번역 · ⌃⇧O OCR · ⌃⇧C 창 · ⚙️ API")
         hintLabel.font = NSFont.systemFont(ofSize: 10)
         hintLabel.textColor = .tertiaryLabelColor
         hintLabel.lineBreakMode = .byTruncatingTail
@@ -973,6 +1513,10 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
         }
     }
 
+    @objc private func openSettingsAction() {
+        settingsController.show()
+    }
+
     @objc private func togglePanelAction() {
         if panel.isVisible {
             panel.orderOut(nil)
@@ -1126,7 +1670,7 @@ final class KkamagwiController: NSObject, NSApplicationDelegate, NSMenuDelegate,
                 self.syncTextViewWidths()
                 self.sourceTextView.scrollToBeginningOfDocument(nil)
                 self.resultTextView.scrollToBeginningOfDocument(nil)
-                self.statusLabel.stringValue = "완료"
+                self.statusLabel.stringValue = res.engineLabel.isEmpty ? "완료" : "완료 · \(res.engineLabel)"
 
             case .failure(let error):
                 self.statusLabel.stringValue = error.localizedDescription
