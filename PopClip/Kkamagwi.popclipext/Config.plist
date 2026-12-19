@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Extension Name</key>
+	<string>Kkamagwi</string>
+	<key>Extension Identifier</key>
+	<string>io.github.kkamagwi.popclip</string>
+	<key>Extension Description</key>
+	<string>Translate selected text instantly in Kkamagwi popup.</string>
+	<key>Actions</key>
+	<array>
+		<dict>
+			<key>URL</key>
+			<string>kkamagwi://translate?text={popclip text}</string>
+			<key>Image File</key>
+			<string>crow.png</string>
+			<key>Title</key>
+			<string>Kkamagwi</string>
+			<key>Regular Expression</key>
+			<string>(?s)^.{1,4000}$</string>
+		</dict>
+	</array>
+</dict>
+</plist>
